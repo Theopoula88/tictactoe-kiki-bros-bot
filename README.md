@@ -21,6 +21,16 @@ Ein Tic-Tac-Toe-Spiel aus dem **kiki.bros.bot**-Projekt. Statt X und O spielst d
 - Spielmodus **„Zu zweit“** oder **„Gegen den Computer“**.
 - Der Punktestand zählt Siege und Unentschieden. Wer beginnt, wechselt jede Runde.
 
+## Mit eigenem Profilbild spielen
+
+Spieler 1 kann statt einer Figur auch **sein eigenes Bild** nehmen und damit gegen Kiki, Mick, Joti oder Biskoti spielen.
+
+1. Bei Spieler 1 auf den fünften Knopf **„+ Ich“** tippen und ein Foto auswählen. Am Handy geht auch direkt ein Selfie.
+2. Optional den eigenen Namen eintragen.
+3. Das Bild wird automatisch quadratisch zugeschnitten und rund angezeigt.
+
+**Datenschutz:** Das Bild wird nirgendwo hochgeladen. Es bleibt nur im Browser auf dem eigenen Gerät gespeichert (`localStorage`). Mit „Bild entfernen“ ist es wieder weg.
+
 ## So denkt der Computer
 
 1. Kann er selbst gewinnen? Dann macht er den Siegzug.
