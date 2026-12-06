@@ -279,11 +279,13 @@
     if (reihe) {
       vorbei = true;
       punkte[amZug]++;
+      if (gegenComputer()) rundenOhneSieg = amZug === 0 ? 0 : rundenOhneSieg + 1;
       zeichneBrett(reihe);
       setzeStatus(figur(amZug).name + " gewinnt! 🎉", amZug);
     } else if (felder.every(f => f !== null)) {
       vorbei = true;
       punkte[2]++;
+      if (gegenComputer()) rundenOhneSieg++;
       zeichneBrett();
       setzeStatus("Unentschieden – nochmal!");
     } else {
@@ -300,11 +302,38 @@
     return REIHEN.find(r => r.every(i => f[i] === spieler)) || null;
   }
 
-  // ---------- 6. Einfacher Computer-Gegner ----------
-  // Reihenfolge: 1) selbst gewinnen  2) Gegner blockieren  3) Mitte  4) Ecke  5) irgendwas
+  // ---------- 6. Computer-Gegner (kinderfreundlich) ----------
+  // Damit niemand frustriert wird: Hat das Kind so viele Runden hintereinander
+  // nicht gewonnen, spielt der Computer heimlich "nett" und lässt es gewinnen.
+  // 2 = das Kind gewinnt mindestens jede 2. Runde, 3 = mindestens jede 3. Runde.
+  const SIEG_SPAETESTENS = 2;
+  let rundenOhneSieg = 0; // Runden gegen den Computer seit dem letzten Sieg des Kindes
+
+  const istNetteRunde = () => rundenOhneSieg >= SIEG_SPAETESTENS - 1;
+
   function computerZug() {
     if (vorbei) return;
     const frei = felder.map((f, i) => f === null ? i : null).filter(i => i !== null);
+    if (istNetteRunde()) { setzen(netterZug(frei)); return; }
+    starkerZug(frei);
+  }
+
+  // Netter Zug: nicht selbst gewinnen, das Kind nicht blockieren
+  // und möglichst keine Reihe stören, in der das Kind schon eine Figur hat.
+  function netterZug(frei) {
+    const gewinntMit = (i, spieler) => { const t = [...felder]; t[i] = spieler; return gewinner(t, spieler); };
+    const stoert = (i) => REIHEN.filter(r => r.includes(i) && r.some(j => felder[j] === 0) && !r.some(j => felder[j] === 1)).length;
+    const bewertet = frei.map(i => ({
+      i,
+      // kleinere Zahl = besser für das Kind
+      punkte: (gewinntMit(i, 1) ? 100 : 0) + (gewinntMit(i, 0) ? 10 : 0) + stoert(i) + Math.random() * 0.5
+    }));
+    bewertet.sort((a, b) => a.punkte - b.punkte);
+    return bewertet[0].i;
+  }
+
+  // Starker Zug: 1) selbst gewinnen  2) Gegner blockieren  3) Mitte  4) Ecke  5) irgendwas
+  function starkerZug(frei) {
     const probiere = (spieler) => frei.find(i => {
       const test = [...felder]; test[i] = spieler; return gewinner(test, spieler);
     });
@@ -331,9 +360,9 @@
   }
 
   document.getElementById("neu").onclick = () => { starter = 1 - starter; neueRunde(); };
-  document.getElementById("reset").onclick = () => { punkte = [0, 0, 0]; starter = 0; zeigePunkte(); neueRunde(); };
+  document.getElementById("reset").onclick = () => { punkte = [0, 0, 0]; starter = 0; rundenOhneSieg = 0; zeigePunkte(); neueRunde(); };
   document.querySelectorAll('input[name="modus"]').forEach(r => r.onchange = () => {
-    punkte = [0, 0, 0]; starter = 0; zeigeAuswahl(); neueRunde();
+    punkte = [0, 0, 0]; starter = 0; rundenOhneSieg = 0; zeigeAuswahl(); neueRunde();
   });
 
   // ---------- 8. Eigenes Bild hochladen ----------
